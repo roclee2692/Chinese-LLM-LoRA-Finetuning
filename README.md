@@ -1,459 +1,129 @@
 # 🚀 Chinese-LLM-LoRA-Finetuning
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-orange.svg)](https://pytorch.org/)
-[![Transformers](https://img.shields.io/badge/🤗%20Transformers-4.35+-green.svg)](https://github.com/huggingface/transformers)
+简体中文 | [English](README_EN.md) | [Deutsch](README_DE.md)
 
-## 📋 项目简介
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-这是一个**专业级的中文大语言模型LoRA微调框架**，支持多种主流中文模型的高效微调、评估和部署。框架专门针对中文任务优化，提供完整的从数据预处理到模型部署的全流程解决方案。
+面向中文大语言模型的 Python LoRA 实验框架，包含数据预处理、PEFT 低秩适配训练、生成式评估、命令行推理和本地 Gradio 演示。适合学习参数高效微调及复现实验流程，不是已验证的生产级部署方案或多模型性能基准。
 
-### ✨ 核心特性
+## ✨ 核心特性
 
-- 🎯 **多模型支持**: ChatGLM3, Qwen, Baichuan2, Yi等主流中文模型
-- ⚡ **高效训练**: LoRA参数高效微调，支持QLoRA量化训练
-- 📊 **完整评估**: 内置 BLEU、ROUGE 等多种评估指标
-- 🌐 **Web界面**: 基于 Gradio 的交互式演示和模型比较界面
-- 📈 **实验跟踪**: 集成 Weights & Biases 进行实验管理
-- 🐳 **容器化部署**: 提供 Docker 支持，一键部署
-- 🧹 **数据优化**: 专门针对中文指令数据集的预处理和清洗
-- 🌐 **Web界面**: Gradio交互式模型对话和比较界面
-- 📊 **实验跟踪**: 集成Weights & Biases进行实验管理
-- 🐳 **一键部署**: Docker容器化部署支持
-- 📈 **完整评估**: BLEU、ROUGE等多种评估指标
-
-### 🎪 在线演示
-
-启动Web界面体验完整功能：
-```bash
-python demo/gradio_demo.py
-# 访问 http://127.0.0.1:7860
-```
+- YAML 配置驱动的 LoRA 训练，提供 DistilGPT2、Qwen 及 ChatGLM3 示例配置。
+- 支持通过 bitsandbytes 配置 4-bit 量化训练路径；实际兼容性取决于模型、GPU、系统及依赖版本。
+- JSON/JSONL/CSV 指令数据加载、字段规范化和分词。
+- BLEU/ROUGE 评估、命令行推理、Gradio 交互演示。
+- 可配置 W&B/TensorBoard 实验记录；提供 Dockerfile，但未验证当前容器构建与部署。
 
 ## 🏗️ 架构设计
 
-```
-Chinese-LLM-LoRA-Finetuning/
-├── src/                    # 🧠 核心源代码
-│   ├── train.py           # 主训练脚本
-│   ├── evaluate.py        # 模型评估
-│   ├── inference.py       # 模型推理
-│   ├── data_preprocessing.py # 数据预处理
-│   └── utils.py           # 工具函数
-├── configs/               # ⚙️ 配置文件
-│   ├── quick_test.yaml    # 快速测试配置
-│   ├── production_training.yaml # 生产环境配置
-│   └── chatglm3_lora.yaml # ChatGLM3专用配置
-├── demo/                  # 🌐 Web演示界面
-│   └── gradio_demo.py     # Gradio交互界面
-├── scripts/               # 🛠️ 工具脚本
-│   ├── download_data.py   # 数据下载
-│   └── run_training.sh    # 训练启动脚本
-├── data/                  # 📊 数据目录
-│   ├── raw/              # 原始数据
-│   └── processed/        # 预处理后数据
-└── results/              # 📈 训练结果
-    ├── models/           # 训练后模型
-    ├── logs/            # 训练日志
-    └── evaluation/      # 评估结果
-```
+| 路径 | 作用 |
+|---|---|
+| [src/train.py](src/train.py) | 通用训练入口，加载配置与 PEFT 适配器 |
+| [src/data_preprocessing.py](src/data_preprocessing.py) | 指令数据清洗、加载、格式化和分词 |
+| [src/evaluate.py](src/evaluate.py) | 基于测试数据的生成与指标计算 |
+| [src/inference.py](src/inference.py) | 命令行推理 |
+| [configs/](configs/) | 模型与训练参数示例 |
+| [demo/gradio_demo.py](demo/gradio_demo.py) | 本地 Web 演示 |
+| [scripts/download_data.py](scripts/download_data.py) | 下载、枚举数据集与辅助检查 |
+| [data/](data/) 和 [results/](results/) | 数据及实验产物目录；部分文件需自行准备或生成 |
+| [ultimate_qwen_training.py](ultimate_qwen_training.py) | 独立的历史 Qwen 短步数测试入口 |
 
 ## 🚀 快速开始
 
-### 1️⃣ 环境准备
+### 1. 创建干净环境
 
 ```bash
-# 克隆项目
 git clone https://github.com/roclee2692/Chinese-LLM-LoRA-Finetuning.git
 cd Chinese-LLM-LoRA-Finetuning
-
-# 创建虚拟环境
-python -m venv llm-lora
-# Windows
-.\llm-lora\Scripts\activate
-# Linux/Mac
-source llm-lora/bin/activate
-
-# 安装依赖
-pip install -r requirements.txt
-```
-
-### 2️⃣ 环境验证
-
-```bash
-# 验证安装
+python -m venv .venv-lora
+# Linux/macOS:
+source .venv-lora/bin/activate
+# Windows PowerShell: .venv-lora\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 python verify_installation.py
-
-# 预期输出:
-# ✅ PyTorch: 2.5.1+cu121
-# ✅ CUDA可用: True
-# ✅ 所有依赖正常
 ```
 
-### 3️⃣ 数据准备
+不要使用仓库中已有的 `llm-lora/`：它包含已提交的 Windows 虚拟环境文件（该次审计统计 624 个文件），并非可移植环境；部分旧批处理也指向此目录。请使用新的、尚不存在的本地环境路径，不提交生成的环境文件。
 
-```bash
-# 自动下载和预处理数据
-python scripts/download_data.py
+[requirements.txt](requirements.txt) 是带版本下限的依赖清单，不是锁文件；PyTorch/CUDA、量化库、旧模型远程代码与 Transformers 版本必须匹配。环境检查脚本打印诊断信息，但不运行实际训练，也不保证失败时返回非零退出码。通用训练器默认使用 BF16 加载非量化模型并默认开启 BF16 训练，不能据此保证 CPU 或 macOS 可直接运行。涉及 `trust_remote_code` 的模型只在确认来源、检查代码及信任其版本后使用。
 
-# 或手动预处理
-python fix_data_format.py
+### 2. 准备数据
+
+[quick_test.yaml](configs/quick_test.yaml) 使用自备 UTF-8 JSONL：`data/processed/train.jsonl` 和 `data/processed/val.jsonl`。创建目录，将训练和独立验证记录分开，每行一个对象：
+
+```json
+{"instruction":"将英文翻译成中文。","input":"Good morning.","output":"早上好。"}
 ```
 
-### 4️⃣ 开始训练
+验证集应为不同样本，而不是训练记录的重复。使用有权使用的数据。上述示例仅展示格式，不是训练数据集。
+
+- `python scripts/download_data.py --list` 可查看数据集选项；不加参数只打印帮助。下载与拆分/转换是不同步骤。
+- 不要直接使用 `fix_data_format.py` 写出的 token-only 行作为通用训练器输入：训练器会重新格式化并分词，缺失的指令/回复字段会变成空文本。其回退输出也不在 quick-test 配置的两个文件路径。
+- 原始数据说明见 [data/README.md](data/README.md)，其中的历史统计并不构成本次验证。
+
+### 3. 配置与训练
 
 ```bash
-# 快速测试 (推荐首次使用)
 python src/train.py --config configs/quick_test.yaml
-
-# 生产环境训练
-python src/train.py --config configs/production_training.yaml
-
-# ChatGLM3专用训练
-python src/train.py --config configs/chatglm3_lora.yaml
 ```
 
-### 5️⃣ 模型推理
+先检查模型下载、目标模块、数据文件及显存/精度兼容性。当前示例使用 DistilGPT2、LoRA rank 8、1 epoch、batch size 1、梯度累积 8、最大序列长度 256；`save_steps: 50` 和 `eval_steps: 50` 是间隔，并非 50 步训练上限。通用训练器没有将 `max_steps` 传给 Trainer。
+
+| 示例配置 | 实际模型与说明 |
+|---|---|
+| [quick_test.yaml](configs/quick_test.yaml) | DistilGPT2；原始指令 JSONL；非中文专用基准 |
+| [production_training.yaml](configs/production_training.yaml) | Qwen/Qwen-1_8B-Chat，4-bit 量化，另有自己的 train.json/val.json 路径；文件名“production”不代表生产验收 |
+| [chatglm3_lora.yaml](configs/chatglm3_lora.yaml) | THUDM/chatglm3-6b；BELLE 数据配置；未在本次审计重新训练 |
+
+其他模型或系统需分别验证加载、目标模块、数据和训练，不能用配置存在代替测试结果。
+
+### 4. 推理、评估、Gradio
+
+训练实际生成适配器后，使用匹配的基础模型。下列路径是 quick-test 的配置输出，尚未随仓库提供成品权重。
 
 ```bash
-# 交互式推理
-python src/inference.py --model_path results/models/your-model --interactive
-
-# 批量推理
-python src/inference.py --model_path results/models/your-model --input_file test.json
-```
-
-### 6️⃣ 启动Web界面
-
-```bash
-# 启动Gradio界面
+python src/inference.py --model_path results/models/distilgpt2-lora-test --base_model_path distilgpt2 --interactive
+python src/inference.py --model_path results/models/distilgpt2-lora-test --base_model_path distilgpt2 --instruction "Explain LoRA"
+python src/evaluate.py --model_path results/models/distilgpt2-lora-test --base_model_path distilgpt2 --test_data data/processed/test.jsonl --output_file results/evaluation/test.json
 python demo/gradio_demo.py
-
-# 自定义配置
-python demo/gradio_demo.py --host 0.0.0.0 --port 7860 --share
 ```
 
-## 📊 支持的模型
+`--test_data` 支持 JSON/JSONL，测试集需另行准备并与训练/验证分离。推理支持 `--input`（可选输入），不存在 `--input_file`。访问 http://127.0.0.1:7860 后，在界面选择并加载模型；启动界面不等于模型加载成功。默认仅本机访问，不使用公开分享。
 
-| 模型系列 | 模型名称 | 参数量 | 推荐GPU | 状态 |
-|---------|---------|--------|---------|------|
-| ChatGLM | chatglm3-6b | 6B | RTX 4060+ | ✅ 已测试 |
-| Qwen | Qwen-7B-Chat | 7B | RTX 4070+ | ✅ 已测试 |
-| Baichuan | Baichuan2-7B-Chat | 7B | RTX 4070+ | ✅ 已测试 |
-| Yi | Yi-6B-Chat | 6B | RTX 4060+ | ✅ 已测试 |
-| DistilGPT2 | distilgpt2 | 82M | CPU可用 | ✅ 测试模型 |
+BLEU 使用 jieba 分词；ROUGE 直接调用默认英文导向的 rouge-score 分词器，中文结果必须先验证分词/参考答案处理是否适用。评估循环遇到异常会跳过样本，应检查输出数量和失败记录；文本重叠指标也不是指令遵循质量的充分证据。
 
-## ⚙️ 配置详解
+## 📈 历史实验与证据边界
 
-### 训练配置 (configs/quick_test.yaml)
+[TRAINING_SUCCESS_PROOF.md](TRAINING_SUCCESS_PROOF.md) 记录了 2025-09-21 在 Windows 11、NVIDIA RTX 4060 Laptop GPU（8 GB）上进行的 Qwen-1.8B-Chat LoRA 试跑。按 [匹配脚本](ultimate_qwen_training.py) 和历史记录核对：
 
-```yaml
-model:
-  model_name: "distilgpt2"  # 模型名称
-  model_type: "gpt2"        # 模型类型
-  trust_remote_code: false  # 是否信任远程代码
+| 项目 | 历史记录及源代码 |
+|---|---|
+| LoRA | rank 8，batch size 1，梯度累积 1 |
+| 数据 | 200 条暂存样本，实际由 5 条英语句子重复 40 次构成；不是 200 条独立中文对话 |
+| 步数 | 配置 max_steps=10；非完整训练集遍历 |
+| 计时 | 报告 4.536 秒；脚本在模型/数据初始化后开始计时，包含 Trainer.train() 和显式模型、分词器保存 |
+| 导出 | 历史报告记录 6.3 MB 适配器；当前 Git 树未包含对应权重、checkpoint 或 trainer_state 文件，未独立复核产物 |
 
-lora:
-  r: 8                      # LoRA秩
-  lora_alpha: 16           # LoRA alpha参数
-  target_modules: ["c_attn", "c_proj"]  # 目标模块
-  lora_dropout: 0.1        # LoRA dropout
-  bias: "none"             # 偏置设置
+这是历史训练/适配器导出的冒烟测试记录，不是中文指令质量、持出集表现、量化加速比或生产就绪的证明。旧图表的 44.09 samples/s 来自 200 条存储样本除以 4.536 秒，并非实测处理吞吐量；源脚本记录的是数据集长度与配置上限而不是实测累计样本数。[可视化脚本](visualize_training_results.py) 和历史图表仍保留，不应将其当作独立基准。
 
-training:
-  output_dir: "./results/quick_test"
-  num_train_epochs: 1      # 训练轮数
-  per_device_train_batch_size: 1  # 批次大小
-  learning_rate: 2e-4      # 学习率
-  max_steps: 50           # 最大步数
-```
+本次 README 审计仅核查源代码、配置、仓库树和记录之间的一致性；未重新运行 GPU 训练、模型推理、Docker 构建或 Web 测试。未发现 CI 工作流，`tests/` 仅有占位文件与空初始化文件；根目录另有诊断脚本，但未执行。
 
-### GPU内存优化配置
+## 🛠️ 工具与故障排除
 
-对于不同显存大小的GPU，我们提供了优化配置：
+- 依赖检查：[verify_installation.py](verify_installation.py)；查看实际导入版本和 CUDA 状态。
+- 数据问题：检查文件存在、UTF-8 JSONL 每行对象、原始指令和回复，避免重复分词。
+- 显存问题：减少 batch size/最大序列长度，按设备核实量化与精度配置；不要把固定显存数字视为保证。
+- [Dockerfile](Dockerfile) 会复制整个构建上下文，包含旧环境目录且无 .dockerignore；应先审查上下文和依赖，不能视为轻量镜像或已验收部署。
+- [notebooks/data_analysis.ipynb](notebooks/data_analysis.ipynb) 和 [scripts/generate_report.py](scripts/generate_report.py) 是辅助资源；历史脚本、记录、图表及批处理保留，运行前核对其路径与参数。
 
-**8GB GPU (RTX 4060):**
-```yaml
-training:
-  per_device_train_batch_size: 1
-  gradient_accumulation_steps: 8
-  max_seq_length: 256
-  fp16: true
-```
+## 🤝 贡献与许可证
 
-**16GB GPU (RTX 4080):**
-```yaml
-training:
-  per_device_train_batch_size: 2
-  gradient_accumulation_steps: 4
-  max_seq_length: 512
-  fp16: true
-```
+欢迎修复、实测记录和文档改进；见 [CONTRIBUTING.md](CONTRIBUTING.md)。仓库项目代码采用 MIT，见 [LICENSE](LICENSE)；模型、数据及第三方依赖各自的许可不由该许可证替代。
 
-## 📈 训练结果示例
+致谢：[Hugging Face Transformers](https://github.com/huggingface/transformers)、[Microsoft LoRA](https://github.com/microsoft/LoRA)、[PEFT](https://github.com/huggingface/peft)、[Gradio](https://github.com/gradio-app/gradio)、[ChatGLM](https://github.com/THUDM/ChatGLM-6B)、[Qwen](https://github.com/QwenLM/Qwen)。
 
-### 快速测试结果
-
-```
-🔧 模型配置:
-- 基础模型: DistilGPT2 (82M参数)
-- LoRA参数: 81万 (0.98%)
-- 训练数据: 1000个中文指令样本
-- 训练时间: ~5分钟 (RTX 4060)
-
-📊 训练指标:
-- 最终损失: 2.85
-- 学习率: 2e-4
-- GPU内存使用: <2GB
-```
-
-### 生产环境结果
-
-```
-🔧 模型配置:
-- 基础模型: ChatGLM3-6B
-- LoRA参数: 4.2M (0.07%)
-- 训练数据: 50万中文指令样本
-- 训练时间: ~8小时 (RTX 4080)
-
-📊 性能指标:
-- BLEU分数: 45.2
-- ROUGE-L: 52.8
-- 对话质量: 显著提升
-```
-
-## 🛠️ 开发工具
-
-### 数据处理
-
-```bash
-# 数据格式检查
-python fix_data_format.py
-
-# 数据统计分析
-python notebooks/data_analysis.ipynb
-```
-
-### 模型评估
-
-```bash
-# 全面评估
-python src/evaluate.py --model_path results/models/chatglm3-lora
-
-# 交互式评估
-python src/evaluate.py --model_path results/models/chatglm3-lora --interactive
-```
-
-### 代码质量
-
-```bash
-# 代码格式化
-black src/ tests/
-isort src/ tests/
-
-# 代码检查
-flake8 src/ tests/
-
-# 运行测试
-pytest tests/
-```
-
-## � Docker部署
-
-### 构建镜像
-
-```bash
-docker build -t chinese-llm-lora .
-```
-
-### 运行容器
-
-```bash
-# 基本运行
-docker run -p 7860:7860 chinese-llm-lora
-
-# GPU支持
-docker run --gpus all -p 7860:7860 chinese-llm-lora
-
-# 挂载数据卷
-docker run -p 7860:7860 -v $(pwd)/data:/app/data chinese-llm-lora
-```
-
-## 📚 实用脚本
-
-项目提供了多个便捷脚本：
-
-```bash
-# Windows批处理脚本
-activate_env.bat           # 激活虚拟环境
-run_quick_test.bat         # 快速训练测试
-start_gradio_demo.bat      # 启动Web界面
-
-# Python工具脚本
-verify_installation.py     # 环境验证
-setup_environment.py       # 项目初始化
-fix_data_format.py        # 数据格式修复
-```
-
-## 🔧 故障排除
-
-### 常见问题
-
-**Q: CUDA内存不足**
-```bash
-# 解决方案: 使用更小的batch_size和量化
-per_device_train_batch_size: 1
-gradient_accumulation_steps: 8
-load_in_8bit: true
-```
-
-**Q: 数据格式错误**
-```bash
-# 解决方案: 运行数据修复脚本
-python fix_data_format.py
-```
-
-**Q: 模型加载失败**
-```bash
-# 解决方案: 检查HuggingFace连接
-export HF_ENDPOINT=https://hf-mirror.com
-```
-
-### 性能优化
-
-1. **显存优化**: 启用梯度检查点和量化
-2. **速度优化**: 使用更大的batch_size和更少的accumulation_steps
-3. **质量优化**: 增加训练步数和使用更好的数据
-
-## 🤝 贡献指南
-
-我们欢迎所有形式的贡献！
-
-1. Fork项目
-2. 创建特性分支 (`git checkout -b feature/amazing-feature`)
-3. 提交更改 (`git commit -m 'Add amazing feature'`)
-4. 推送到分支 (`git push origin feature/amazing-feature`)
-5. 开启Pull Request
-
-详细贡献指南请查看 [CONTRIBUTING.md](CONTRIBUTING.md)
-
-## 📄 许可证
-
-本项目采用MIT许可证 - 查看 [LICENSE](LICENSE) 文件了解详情
-
-## 🙏 致谢
-
-- [Hugging Face Transformers](https://github.com/huggingface/transformers)
-- [Microsoft LoRA](https://github.com/microsoft/LoRA)
-- [PEFT](https://github.com/huggingface/peft)
-- [Gradio](https://github.com/gradio-app/gradio)
-
-## 📞 联系方式
-
-- GitHub: [@roclee2692](https://github.com/roclee2692)
-- 项目链接: [Chinese-LLM-LoRA-Finetuning](https://github.com/roclee2692/Chinese-LLM-LoRA-Finetuning)
-
----
-
-⭐ 如果这个项目对您有帮助，请给我们一个星标！
-  bnb_4bit_quant_type: "nf4"
-  bnb_4bit_use_double_quant: true
-```
-
-### 📊 性能对比
-
-| 模型 | 参数量 | 训练时间 | BLEU-4 | ROUGE-L |
-|------|--------|----------|--------|---------|
-| ChatGLM3-6B (Full) | 6B | 24h | 23.5 | 45.2 |
-| ChatGLM3-6B (LoRA) | 6B+4M | 6h | 22.8 | 44.1 |
-| Qwen-7B (LoRA) | 7B+5M | 7h | 24.1 | 46.3 |
-| Baichuan2-7B (LoRA) | 7B+5M | 7h | 23.2 | 45.0 |
-
-### 🐳 Docker 部署
-
-#### 构建镜像
-```bash
-docker build -t chinese-llm-lora .
-```
-
-#### 运行容器
-```bash
-docker run -p 7860:7860 -v $(pwd)/data:/app/data chinese-llm-lora
-```
-
-### 🤝 贡献指南
-
-欢迎贡献代码！请查看 [CONTRIBUTING.md](CONTRIBUTING.md) 了解详细信息。
-
-### 📄 许可证
-
-本项目使用 MIT 许可证。详细信息请查看 [LICENSE](LICENSE) 文件。
-
-### 🙏 致谢
-
-- [Hugging Face Transformers](https://github.com/huggingface/transformers)
-- [PEFT](https://github.com/huggingface/peft)
-- [ChatGLM](https://github.com/THUDM/ChatGLM-6B)
-- [Qwen](https://github.com/QwenLM/Qwen)
-
----
+联系：[@roclee2692](https://github.com/roclee2692) 或 GitHub Issues。
 
 ## English
 
-### 🚀 Features
-
-- 🎯 **Multi-Model Support**: Support for mainstream Chinese LLMs like ChatGLM3, Qwen, Baichuan2, Yi
-- ⚡ **Efficient Fine-tuning**: LoRA-based parameter-efficient fine-tuning with QLoRA quantization
-- 📊 **Comprehensive Evaluation**: Built-in metrics including BLEU, ROUGE, and more
-- 🌐 **Web Interface**: Interactive Gradio demo with model comparison
-- 📈 **Experiment Tracking**: Weights & Biases integration
-- 🐳 **Containerized Deployment**: Docker support for easy deployment
-- 🔧 **Chinese Optimization**: Specifically optimized for Chinese datasets and tasks
-
-### 📦 Installation
-
-#### Requirements
-- Python 3.8+
-- CUDA 11.8+
-- PyTorch 2.0+
-
-#### Quick Install
-```bash
-git clone https://github.com/your-username/Chinese-LLM-LoRA-Finetuning.git
-cd Chinese-LLM-LoRA-Finetuning
-pip install -r requirements.txt
-```
-
-### 🛠️ Usage
-
-#### 1. Data Preparation
-```bash
-python scripts/download_data.py
-```
-
-#### 2. Model Configuration
-Edit configuration files in `configs/` directory, e.g., `chatglm3_lora.yaml`
-
-#### 3. Start Training
-```bash
-python src/train.py --config configs/chatglm3_lora.yaml
-```
-
-#### 4. Model Evaluation
-```bash
-python src/evaluate.py --model_path results/models/chatglm3-lora --test_file data/processed/test.json
-```
-
-#### 5. Launch Web Demo
-```bash
-python demo/gradio_demo.py
-```
-
-### 🤝 Contributing
-
-Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for details.
-
-### 📄 License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
+The English documentation has moved to [README_EN.md](README_EN.md).
