@@ -122,4 +122,4 @@ Korrekturen, überprüfte Ergebnisse und Dokumentationsverbesserungen sind willk
 
 Danksagung: [Hugging Face Transformers](https://github.com/huggingface/transformers), [Microsoft LoRA](https://github.com/microsoft/LoRA), [PEFT](https://github.com/huggingface/peft), [Gradio](https://github.com/gradio-app/gradio), [ChatGLM](https://github.com/THUDM/ChatGLM-6B), [Qwen](https://github.com/QwenLM/Qwen).
 
-Kontakt: [@roclee2692](https://github.com/roclee2692) oder GitHub Issues.
+Kontakt: [contributor](https://github.com/) oder GitHub Issues.
