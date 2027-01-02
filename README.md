@@ -122,7 +122,7 @@ BLEU 使用 jieba 分词；ROUGE 直接调用默认英文导向的 rouge-score �
 
 致谢：[Hugging Face Transformers](https://github.com/huggingface/transformers)、[Microsoft LoRA](https://github.com/microsoft/LoRA)、[PEFT](https://github.com/huggingface/peft)、[Gradio](https://github.com/gradio-app/gradio)、[ChatGLM](https://github.com/THUDM/ChatGLM-6B)、[Qwen](https://github.com/QwenLM/Qwen)。
 
-联系：[contributor](https://github.com/) 或 GitHub Issues。
+联系：[@roclee2692](https://github.com/roclee2692) 或 GitHub Issues。
 
 ## English
 
