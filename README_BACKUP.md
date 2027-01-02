@@ -351,7 +351,7 @@ export HF_ENDPOINT=https://hf-mirror.com
 
 ## 📞 联系方式
 
-- GitHub: [@roclee2692](https://github.com/roclee2692)
+- GitHub: [contributor](https://github.com/)
 - 项目链接: [Chinese-LLM-LoRA-Finetuning](https://github.com/roclee2692/Chinese-LLM-LoRA-Finetuning)
 
 ---
