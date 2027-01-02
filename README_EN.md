@@ -122,4 +122,4 @@ Corrections, verified results and documentation improvements are welcome; see [C
 
 Acknowledgements: [Hugging Face Transformers](https://github.com/huggingface/transformers), [Microsoft LoRA](https://github.com/microsoft/LoRA), [PEFT](https://github.com/huggingface/peft), [Gradio](https://github.com/gradio-app/gradio), [ChatGLM](https://github.com/THUDM/ChatGLM-6B), [Qwen](https://github.com/QwenLM/Qwen).
 
-Contact [contributor](https://github.com/) or open a GitHub issue.
+Contact [@roclee2692](https://github.com/roclee2692) or open a GitHub issue.
